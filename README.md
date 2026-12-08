@@ -26,3 +26,8 @@ Usei https://github.com/shenmintao/aic8800d80 (cobre 368b:8d81, 2604, 2357; Wi-F
 - `Usb_Driver.dll`/`AicWifiService.exe`: usam `SetupDi*`, `GetLogicalDrives`/`GetDriveType` + `DeviceIoControl` → apenas **ejetam o drive de CD virtual**
   para o adaptador migrar de modo. No Linux isso é o `eject` do udev (`aic.rules`) / `usb_modeswitch` — nenhuma lógica proprietária a portar.
 - Conclusão: engenharia reversa profunda (Ghidra/Hopper no `.sys`) não é necessária; não foi feita (não há Ghidra/Hopper instalado aqui).
+
+## Testado
+Steam Deck, SteamOS 3.8, kernel `6.18.50-valve2-1-neptune-618`, adaptador `1111:1111` (Pandora 88M80) → `a69c:8d81` (AIC8800D80).
+Wi-Fi 5 GHz (`wlan0`) associou e funcionou. Os avisos `aic_load_fw probe ... error -1` no dmesg são normais.
+Se o adaptador ficar em `1111:1111`, desplugue e plugue de novo (a regra udev só vale para plugadas após a instalação).

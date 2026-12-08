@@ -18,9 +18,11 @@ pacman-key --populate holo || true
 
 echo "==> Instalando dependências"
 KVER=$(uname -r)
-# SteamOS 3.5+: kernel 'linux-neptune' (ou linux-neptune-61 / -611 conforme a versão)
-HDR=$(pacman -Ssq '^linux-neptune.*-headers$' | grep -F "$(echo "$KVER" | sed -E 's/^([0-9]+)\.([0-9]+).*/\1\2/')" | head -1 || true)
-[ -n "$HDR" ] || HDR=linux-neptune-headers
+# Pacote do kernel em uso (ex.: linux-neptune-618) -> headers com o MESMO nome + versão
+KPKG=$(pacman -Qqo "/usr/lib/modules/$KVER/vmlinuz" 2>/dev/null || true)
+if [ -n "$KPKG" ]; then HDR="${KPKG}-headers"
+else HDR="linux-neptune-$(echo "$KVER" | sed -n -E 's/.*neptune-([0-9]+).*/\1/p')-headers"; fi
+echo "    kernel: $KVER  ->  headers: $HDR"
 pacman -Sy --needed --noconfirm base-devel dkms git usbutils iw usb_modeswitch "$HDR"
 test -r "/usr/lib/modules/$KVER/build/Makefile" || {
   echo "Headers não batem com o kernel em uso ($KVER). Instale o pacote linux-neptune*-headers correto e rode de novo."; exit 1; }
